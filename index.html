@@ -11,10 +11,39 @@
 .summaryHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.summaryHeader h2{margin:0}.summaryHeader .ruleBadge{margin:0;flex-shrink:0}#names,#summary{padding-left:6px;padding-right:6px;gap:4px}#names{padding-top:22px;padding-bottom:0}#summary{padding-top:12px;padding-bottom:22px}#names .memberName{font-size:clamp(16px,2.7vw,22px);font-weight:750}#summary>div{min-width:0;container-type:inline-size}#summary .score{font-size:clamp(22px,5.5vw,44px);line-height:1.15;margin-bottom:12px}#summary .score{font-size:min(44px,calc(170cqi / var(--scoreChars,3)))}
 
 #entryDialog{width:min(92vw,760px)}.summaryHeader{flex-wrap:wrap}.summaryHeader h2{margin-right:auto}#entryOpen{white-space:nowrap}#summary .score{margin-bottom:0}#history th{font-size:16px;overflow-wrap:anywhere}#history td{font-size:21px;font-weight:650;padding:10px 2px}#history td:not(:first-child):not(:last-child){white-space:nowrap}#history .roundTime{font-size:10px}#history button{font-size:14px}#history table{min-width:600px}#history .roundCol{width:52px}#history .actionCol{width:62px}
-</style></head><body><main><header class="eventHeader"><div><div class="eventTitleRow"><h1 id="eventHeading"></h1><button id="eventEdit" class="eventEdit" aria-label="イベント情報を編集">✎</button></div><div id="eventDateDisplay" class="muted"></div></div><button id="ruleOpen" class="ruleBadge" aria-label="ウマ設定"><span id="ruleLabel"></span><svg id="ruleIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m9 3-1 3-3 1-2 4 2 2v4l4 2 3-1 3 1 4-2v-4l2-2-2-4-3-1-1-3Z"/></svg></button></header><section id="scoreboard"><div class="summaryHeader"><h2>累計</h2><button class="ruleBadge" id="rename">メンバー名変更<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m9 3-1 3-3 1-2 4 2 2v4l4 2 3-1 3 1 4-2v-4l2-2-2-4-3-1-1-3Z"/></svg></button><button id="entryOpen">成績入力</button></div><div id="names" class="grid"></div><div id="summary" class="grid"></div></section><section><h2>半荘別成績</h2><div class="scroll" id="history"></div><p class="muted">各メンバー：素点 / ウマ・オカ。行の編集ボタンで修正できます。</p></section><section><h2>精算／チップ</h2><div class="grid" id="chips"></div><div class="bar"><label>場代総額</label><input id="fee" type="number" min="0" step="1" inputmode="numeric"><label>立替者</label><select id="payer"></select></div><div id="settle" class="scroll"></div><p id="check" class="muted"></p></section><div class="bar"><button class="secondary" id="backup">バックアップ出力</button><button class="secondary" id="restore">復元</button><input id="file" type="file" accept="application/json" hidden style="display:none"><button class="secondary" id="reset">新しいセット（全消去）</button></div><p class="muted" id="storage"></p><p class="version">v9（4人版）</p></main><dialog id="entryDialog" aria-labelledby="entryTitle"><div class="entryHeader"><h2 id="entryTitle">半荘入力</h2><div class="entryActions"><button class="secondary" id="cancel">取消</button><button id="save">登録</button></div></div><div id="entry" class="grid"></div><div class="entryEditActions"></div></dialog><dialog id="eventDialog"><form id="eventForm"><h2>イベント情報</h2><label class="eventField">タイトル<input id="eventTitleInput" type="text" maxlength="100" required></label><label class="eventField">開催日<input id="eventDateInput" type="date" required></label><div class="dialogActions"><button type="button" class="secondary" id="eventCancel">取消</button><button type="submit">保存</button></div></form></dialog><dialog id="ruleDialog"><form id="ruleForm"><h2>ウマ設定</h2><div class="ruleFields"><label>内側<input id="inner" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></label><label>外側<input id="outer" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></label></div><p class="muted">オカ：＋20（固定）</p><p id="ruleMsg" class="muted" role="status"></p><div class="dialogActions"><button type="button" class="secondary" id="ruleCancel">取消</button><button type="submit" id="ruleSave">確定</button></div></form></dialog><dialog id="keyDialog"><h2 id="keyTitle"></h2><div id="keyValue"></div><div class="keys" id="keys"></div><div class="dialogActions"><button class="secondary" id="keyClear">クリア</button><button class="secondary" id="keyCancel">取消</button><button id="keyOK">確定</button></div><p class="muted">空欄のまま確定すると未入力に戻ります。</p></dialog><dialog id="tieDialog"><h2>同点者の順位決定</h2><p id="tiePrompt"></p><div id="tieChoices"></div><p id="tieProgress" class="muted"></p><div class="dialogActions"><button class="secondary" id="tieCancel">取消</button><button class="secondary" id="tieRestart">やり直す</button></div></dialog><script>
+
+/* Compact publication controls */
+.publication{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px;padding:9px 12px;background:#fff;border:1px solid #dce1e4;border-radius:10px}
+.publication strong{font-size:14px;white-space:nowrap}.publication .muted{flex:1;min-width:115px;overflow-wrap:anywhere}.publication button{padding:8px 10px;font-size:13px;white-space:nowrap;min-height:36px}.publication button.switch{display:inline-flex;align-items:center;gap:6px;background:#e7ecee;color:#24343a;font-weight:700}.publication button.switch.on{background:#145d50;color:#fff}.publication .switchDot{width:10px;height:10px;background:currentColor;border-radius:50%;opacity:.8}
+.publication [hidden]{display:none!important}.publication .pendingStop{color:#b33232;font-weight:600}
+#loginDialog input{background:#fff8df}.loginError{min-height:1.4em;color:#b33232;font-size:13px}
+#shareLink{width:100%;background:#f4f5f7;font-size:14px}
+</style></head><body><main><header class="eventHeader"><div><div class="eventTitleRow"><h1 id="eventHeading"></h1><button id="eventEdit" class="eventEdit" aria-label="イベント情報を編集">✎</button></div><div id="eventDateDisplay" class="muted"></div></div><button id="ruleOpen" class="ruleBadge" aria-label="ウマ設定"><span id="ruleLabel"></span><svg id="ruleIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m9 3-1 3-3 1-2 4 2 2v4l4 2 3-1 3 1 4-2v-4l2-2-2-4-3-1-1-3Z"/></svg></button></header><div class="publication" aria-label="成績の公開設定">
+  <strong>成績公開</strong>
+  <button type="button" id="publicToggle" class="switch" role="switch" aria-checked="false"><span class="switchDot"></span><span id="publicToggleLabel">OFF</span></button>
+  <span id="publicStatus" class="muted" role="status">非公開</span>
+  <button type="button" id="publicRetry" class="secondary" hidden>再試行</button>
+  <button type="button" id="publicCopy" class="secondary" hidden>URLをコピー</button>
+</div>
+<section id="scoreboard"><div class="summaryHeader"><h2>累計</h2><button class="ruleBadge" id="rename">メンバー名変更<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m9 3-1 3-3 1-2 4 2 2v4l4 2 3-1 3 1 4-2v-4l2-2-2-4-3-1-1-3Z"/></svg></button><button id="entryOpen">成績入力</button></div><div id="names" class="grid"></div><div id="summary" class="grid"></div></section><section><h2>半荘別成績</h2><div class="scroll" id="history"></div><p class="muted">各メンバー：素点 / ウマ・オカ。行の編集ボタンで修正できます。</p></section><section><h2>精算／チップ</h2><div class="grid" id="chips"></div><div class="bar"><label>場代総額</label><input id="fee" type="number" min="0" step="1" inputmode="numeric"><label>立替者</label><select id="payer"></select></div><div id="settle" class="scroll"></div><p id="check" class="muted"></p></section><div class="bar"><button class="secondary" id="backup">バックアップ出力</button><button class="secondary" id="restore">復元</button><input id="file" type="file" accept="application/json" hidden style="display:none"><button class="secondary" id="reset">新しいセット（全消去）</button></div><p class="muted" id="storage"></p><p class="version">v10（4人版）</p></main><dialog id="entryDialog" aria-labelledby="entryTitle"><div class="entryHeader"><h2 id="entryTitle">半荘入力</h2><div class="entryActions"><button class="secondary" id="cancel">取消</button><button id="save">登録</button></div></div><div id="entry" class="grid"></div><div class="entryEditActions"></div></dialog><dialog id="eventDialog"><form id="eventForm"><h2>イベント情報</h2><label class="eventField">タイトル<input id="eventTitleInput" type="text" maxlength="100" required></label><label class="eventField">開催日<input id="eventDateInput" type="date" required></label><div class="dialogActions"><button type="button" class="secondary" id="eventCancel">取消</button><button type="submit">保存</button></div></form></dialog><dialog id="ruleDialog"><form id="ruleForm"><h2>ウマ設定</h2><div class="ruleFields"><label>内側<input id="inner" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></label><label>外側<input id="outer" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></label></div><p class="muted">オカ：＋20（固定）</p><p id="ruleMsg" class="muted" role="status"></p><div class="dialogActions"><button type="button" class="secondary" id="ruleCancel">取消</button><button type="submit" id="ruleSave">確定</button></div></form></dialog><dialog id="keyDialog"><h2 id="keyTitle"></h2><div id="keyValue"></div><div class="keys" id="keys"></div><div class="dialogActions"><button class="secondary" id="keyClear">クリア</button><button class="secondary" id="keyCancel">取消</button><button id="keyOK">確定</button></div><p class="muted">空欄のまま確定すると未入力に戻ります。</p></dialog><dialog id="tieDialog"><h2>同点者の順位決定</h2><p id="tiePrompt"></p><div id="tieChoices"></div><p id="tieProgress" class="muted"></p><div class="dialogActions"><button class="secondary" id="tieCancel">取消</button><button class="secondary" id="tieRestart">やり直す</button></div></dialog><dialog id="loginDialog" aria-labelledby="loginTitle">
+  <form id="loginForm">
+    <h2 id="loginTitle">成績公開ログイン</h2>
+    <p class="muted">Supabaseの Authentication → Users で作成したユーザーでログインしてください。</p>
+    <label class="eventField">メールアドレス<input id="loginEmail" type="email" autocomplete="username" required></label>
+    <label class="eventField">パスワード<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+    <p id="loginError" class="loginError" role="alert"></p>
+    <div class="dialogActions"><button type="button" id="loginCancel" class="secondary">取消</button><button type="submit" id="loginSubmit">ログイン</button></div>
+  </form>
+</dialog>
+<dialog id="shareDialog" aria-labelledby="shareTitle">
+  <h2 id="shareTitle">閲覧用URL</h2><p class="muted">このURLを知っている人は成績を閲覧できます。</p>
+  <input id="shareLink" readonly type="url" aria-label="閲覧用URL">
+  <div class="dialogActions"><button id="shareClose" class="secondary">閉じる</button><button id="shareSelect">URLを選択</button></div>
+</dialog>
+<script>
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function validDate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v}
-const $=id=>document.getElementById(id), fresh=()=>({names:['A','B','C','D'],games:[],chips:['','','',''],fee:'',payer:'0',inner:10,outer:20,locked:false,eventTitle:"セット麻雀",eventDate:today()});let s=fresh(),edit=-1,vals=['','','',''];try{const x=localStorage.getItem('mahjong-simple-4players-v1');if(x)s=normalize(JSON.parse(x))}catch(e){};const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const fmt=n=>n>0?'＋'+n:n<0?'▲'+Math.abs(n):'0';const cell=n=>`<span class="${n>0?'pos':n<0?'neg':''}">${fmt(n)}</span>`;function persist(){try{localStorage.setItem('mahjong-simple-4players-v1',JSON.stringify(s));$('storage').textContent='端末内に自動保存済み。ブラウザデータ削除に備えてバックアップを推奨。'}catch(e){$('storage').textContent='端末保存に失敗しました。バックアップを出力してください。'}}function options(){return s.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')}
+const $=id=>document.getElementById(id), fresh=()=>({names:['A','B','C','D'],games:[],chips:['','','',''],fee:'',payer:'0',inner:10,outer:20,locked:false,eventTitle:"セット麻雀",eventDate:today()});let s=fresh(),edit=-1,vals=['','','',''];try{const x=localStorage.getItem('mahjong-simple-4players-v1');if(x)s=normalize(JSON.parse(x))}catch(e){};const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const fmt=n=>n>0?'＋'+n:n<0?'▲'+Math.abs(n):'0';const cell=n=>`<span class="${n>0?'pos':n<0?'neg':''}">${fmt(n)}</span>`;let shareChanged=()=>{};function persist(){try{localStorage.setItem('mahjong-simple-4players-v1',JSON.stringify(s));$('storage').textContent='端末内に自動保存済み。ブラウザデータ削除に備えてバックアップを推奨。'}catch(e){$('storage').textContent='端末保存に失敗しました。バックアップを出力してください。'}shareChanged()}function options(){return s.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')}
 function normalize(x){if(!x||!Array.isArray(x.names)||x.names.length!==4||!x.names.every(n=>typeof n==='string')||!Array.isArray(x.games)||!Array.isArray(x.chips)||x.chips.length!==4)throw Error('data');x.eventTitle=typeof x.eventTitle==='string'&&x.eventTitle.trim()?x.eventTitle.trim().slice(0,100):'セット麻雀';x.eventDate=validDate(x.eventDate)?x.eventDate:today();x.inner=x.inner??10;x.outer=x.outer??20;if(!validRule(x.inner,x.outer))throw Error('rule');x.locked=!!x.locked||x.games.length>0;for(const g of x.games){if(!calc(g.vals,g.order,x))throw Error('game')}return x}
 function validRule(a,b){return Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&a>=0&&b>=a&&b<=1000000}
 function calc(v,chosen=null,rule=s){if(!Array.isArray(v)||v.length!==4||!v.every(x=>typeof x==='string'))return null;let active=[0,1,2,3],blank=active.filter(i=>v[i].trim()==='');if(blank.length!==1)return null;let top=blank[0],raw=Array(4).fill(null),others=active.filter(i=>i!==top);for(let i of others){let n=Number(v[i]);if(!Number.isFinite(n)||Math.abs(n)>1000000||Math.abs(n*10-Math.round(n*10))>1e-6)return null;raw[i]=n}raw[top]=Math.round((-20-others.reduce((a,i)=>a+raw[i],0))*10)/10;if(others.some(i=>raw[i]>raw[top]))return null;let sorted=others.slice().sort((a,b)=>raw[b]-raw[a]),groups=[];for(let i of sorted){let last=groups[groups.length-1];if(last&&raw[last[0]]===raw[i])last.push(i);else groups.push([i])}let tied=groups.some(g=>g.length>1);let order=[top,...sorted];if(chosen!==null&&chosen!==undefined){if(!Array.isArray(chosen)||chosen.length!==4||chosen[0]!==top||new Set(chosen).size!==4||!chosen.every(i=>active.includes(i))||chosen.slice(1).some((i,j)=>raw[i]!==raw[sorted[j]]))return null;order=chosen.slice()}let uma=Array(4).fill(null),base=Array(4).fill(null),pt=Array(4).fill(null);order.forEach((i,j)=>{uma[i]=[rule.outer+20,rule.inner,-rule.inner,-rule.outer][j];if(i!==top)base[i]=Math.round(raw[i])});base[top]=-20-others.reduce((a,i)=>a+base[i],0);active.forEach(i=>pt[i]=base[i]+uma[i]);return {raw,uma,base,pt,order,groups,tied,top}}
@@ -44,5 +73,181 @@ $('eventCancel').onclick=()=>$('eventDialog').close();
 $('eventForm').onsubmit=e=>{e.preventDefault();const title=$('eventTitleInput').value.trim(),date=$('eventDateInput').value;if(!title||!validDate(date)){alert('タイトルと開催日を入力してください。');return}s.eventTitle=title;s.eventDate=date;renderEvent();persist();$('eventDialog').close()};
 function init(){renderEvent();$('names').innerHTML=s.names.map(n=>`<div class="memberName">${esc(n)}</div>`).join('');$('payer').innerHTML=options();$('payer').value=s.payer;$('fee').value=s.fee;renderChips();renderRule();entry();display()}
 $('rename').onclick=()=>{let names=s.names.slice();for(let i=0;i<4;i++){let n=prompt(`メンバー${i+1}の名前`,names[i]);if(n===null)return;names[i]=n.trim()||names[i]}s.names=names;init()};
-$('save').onclick=()=>{let g={vals:vals.slice()},c=gameCalc(g);if(!c)return;if(c.tied)chooseTies(g,c);else{g.order=c.order;commit(g)}};function clearEntry(){edit=-1;vals=['','','',''];if($('del'))$('del').remove();entry()}window.editGame=j=>{edit=j;vals=s.games[j].vals.slice();entry();$('entryDialog').showModal();if(!document.getElementById('del')){let b=document.createElement('button');b.id='del';b.className='secondary';b.textContent='この半荘を削除';document.querySelector('.entryEditActions').append(b);b.onclick=()=>{if(edit>=0&&confirm('この半荘を削除しますか？')){s.games.splice(edit,1);clearEntry();display();$('entryDialog').close()}}}};$('entryOpen').onclick=()=>{clearEntry();$('entryDialog').showModal()};$('cancel').onclick=()=>{clearEntry();$('entryDialog').close()};$('entryDialog').addEventListener('cancel',e=>{e.preventDefault();clearEntry();$('entryDialog').close()});$('fee').oninput=()=>{s.fee=$('fee').value;display()};$('payer').onchange=()=>{s.payer=$('payer').value;display()};$('reset').onclick=()=>{if(confirm('本日の成績を全消去しますか？')){let names=s.names.slice();let inner=s.inner,outer=s.outer;s=fresh();s.names=names;s.inner=inner;s.outer=outer;clearEntry();init()}};$('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='mahjong-4players-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('restore').onclick=()=>$('file').click();$('file').onchange=async()=>{try{let x=normalize(JSON.parse(await $('file').files[0].text()));if(confirm('現在のデータを置き換えますか？')){s=x;clearEntry();init()}}catch(e){alert('バックアップを読み込めませんでした')} $('file').value=''};setupKeys();init();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+$('save').onclick=()=>{let g={vals:vals.slice()},c=gameCalc(g);if(!c)return;if(c.tied)chooseTies(g,c);else{g.order=c.order;commit(g)}};function clearEntry(){edit=-1;vals=['','','',''];if($('del'))$('del').remove();entry()}window.editGame=j=>{edit=j;vals=s.games[j].vals.slice();entry();$('entryDialog').showModal();if(!document.getElementById('del')){let b=document.createElement('button');b.id='del';b.className='secondary';b.textContent='この半荘を削除';document.querySelector('.entryEditActions').append(b);b.onclick=()=>{if(edit>=0&&confirm('この半荘を削除しますか？')){s.games.splice(edit,1);clearEntry();display();$('entryDialog').close()}}}};$('entryOpen').onclick=()=>{clearEntry();$('entryDialog').showModal()};$('cancel').onclick=()=>{clearEntry();$('entryDialog').close()};$('entryDialog').addEventListener('cancel',e=>{e.preventDefault();clearEntry();$('entryDialog').close()});$('fee').oninput=()=>{s.fee=$('fee').value;display()};$('payer').onchange=()=>{s.payer=$('payer').value;display()};$('reset').onclick=()=>{if(confirm('本日の成績を全消去しますか？ 公開中の場合は旧URLの公開も停止します。')){if(!retirePublication())return;let names=s.names.slice();let inner=s.inner,outer=s.outer;s=fresh();s.names=names;s.inner=inner;s.outer=outer;clearEntry();init()}};$('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='mahjong-4players-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('restore').onclick=()=>$('file').click();$('file').onchange=async()=>{try{let x=normalize(JSON.parse(await $('file').files[0].text()));if(confirm('現在のデータを置き換えますか？ 公開中の場合は旧URLの公開も停止します。')){if(!retirePublication())return;s=x;clearEntry();init()}}catch(e){alert('バックアップを読み込めませんでした')} $('file').value=''};setupKeys();init();
+// The local scores remain the source of truth. Only this strictly whitelisted
+// scoreboard snapshot goes to Supabase; chips, fees and settlement never do.
+const PROJECT_URL='https://lwdswrjvwfzybroynaam.supabase.co';
+const PUBLIC_KEY='sb_publishable_EVn4PdSh5abyhxVgPXmSeQ_8n_UCBPS';
+const SHARE_STORE='mahjong-publication-v10', AUTH_STORE='mahjong-publication-auth-v10';
+const readStored=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
+let publication=readStored(SHARE_STORE,{current:null,stops:[]});
+if(!Array.isArray(publication.stops))publication={current:null,stops:[]};
+let auth=readStored(AUTH_STORE,null),syncRunning=false,syncError='',retryTimer=null,loginMode='sync',loginRunning=false;
+function savePublication(){try{localStorage.setItem(SHARE_STORE,JSON.stringify(publication));return true}catch{return false}}
+function saveAuth(a){auth=a;try{if(a)localStorage.setItem(AUTH_STORE,JSON.stringify(a));else localStorage.removeItem(AUTH_STORE)}catch{}}
+function publicSnapshot(){
+  const games=s.games.map(g=>{const c=gameCalc(g);return {base:c.base.slice(),uma:c.uma.slice(),time:timeLabel(g)}});
+  return {event_title:s.eventTitle,event_date:s.eventDate,scores:{names:s.names.slice(),inner:s.inner,outer:s.outer,games}};
+}
+function currentHash(){return JSON.stringify(publicSnapshot())}
+function newPublication(){
+  return {id:crypto.randomUUID(),token:crypto.randomUUID(),owner:auth.user.id,desired:true,ack:false,uncertain:false,hash:''};
+}
+function needsSync(){
+  const e=publication.current;
+  return publication.stops.length>0||!!(e&&(e.uncertain||e.desired!==e.ack||(e.desired&&e.hash!==currentHash())));
+}
+function publicUrl(e){return new URL('view.html?id='+encodeURIComponent(e.token),location.href).href}
+function showPublicStatus(){
+  const e=publication.current,on=!!e?.desired, stopping=publication.stops.length>0||!!(e&&!on&&(e.ack||e.uncertain));
+  const toggle=$('publicToggle');toggle.classList.toggle('on',on);toggle.setAttribute('aria-checked',String(on));$('publicToggleLabel').textContent=on?'ON':'OFF';
+  const pending=needsSync(),offline=!navigator.onLine;
+  let message='非公開';
+  if(stopping)message='公開停止未反映'+(offline?'（オフライン）':syncError?'：'+syncError:syncRunning?'・停止中…':'・再同期待ち');
+  else if(on){
+    if(syncError)message=syncError;
+    else if(offline)message='オフライン・再同期待ち';
+    else if(syncRunning||pending)message='同期中…';
+    else message='公開中・同期済み';
+  }
+  $('publicStatus').textContent=message;$('publicStatus').classList.toggle('pendingStop',stopping);
+  $('publicRetry').hidden=!pending||syncRunning||(!syncError&&!offline);
+  $('publicRetry').textContent=auth?'再試行':'ログイン';
+  $('publicCopy').hidden=!(on&&e.ack);
+}
+class ApiError extends Error{constructor(status,message){super(message);this.status=status}}
+async function api(path,{body,token,prefer,method='POST'}={}){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const headers={apikey:PUBLIC_KEY,'Content-Type':'application/json'};
+    if(token)headers.Authorization='Bearer '+token;
+    if(prefer)headers.Prefer=prefer;
+    const r=await fetch(PROJECT_URL+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:controller.signal});
+    const raw=await r.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{}
+    if(!r.ok)throw new ApiError(r.status,data?.message||data?.msg||data?.error_description||data?.error||'HTTP '+r.status);
+    return data;
+  }finally{clearTimeout(timer)}
+}
+function parseSession(data){
+  if(!data?.access_token||!data?.refresh_token||!data?.user?.id)throw new Error('ログイン情報を取得できませんでした');
+  return {access_token:data.access_token,refresh_token:data.refresh_token,user:{id:data.user.id,email:data.user.email||''},expires_at:Number(data.expires_at)||Math.floor(Date.now()/1000)+(Number(data.expires_in)||3600)};
+}
+async function accessToken(owner,force=false){
+  if(!auth||auth.user.id!==owner)throw new ApiError(401,'ログインが必要です');
+  if(!force&&auth.expires_at>Date.now()/1000+60)return auth.access_token;
+  try{
+    const data=await api('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:auth.refresh_token}});
+    const session=parseSession(data);if(session.user.id!==owner)throw new ApiError(401,'同じユーザーでログインしてください');
+    saveAuth(session);return auth.access_token;
+  }catch(err){if(err.status===400||err.status===401||err.status===403)saveAuth(null);throw err}
+}
+async function writeEvent(e,desired,snapshot){
+  let token=await accessToken(e.owner);
+  const body={id:e.id,owner_id:e.owner,share_token:e.token,is_public:desired,updated_at:new Date().toISOString()};
+  if(desired)Object.assign(body,snapshot);
+  const request=()=>api('/rest/v1/mahjong_events?on_conflict=id',{body,token,prefer:'resolution=merge-duplicates,missing=default,return=minimal'});
+  try{await request()}catch(err){
+    if(err.status!==401)throw err;
+    token=await accessToken(e.owner,true);
+    await request();
+  }
+}
+function scheduleSync(delay=0){
+  if(retryTimer!==null)clearTimeout(retryTimer);
+  retryTimer=setTimeout(()=>{retryTimer=null;syncPublic()},delay);
+}
+async function syncPublic(){
+  if(syncRunning||loginRunning||!needsSync()){showPublicStatus();return}
+  if(!navigator.onLine){showPublicStatus();return}
+  if(!auth){syncError='ログインが必要です';showPublicStatus();return}
+  syncRunning=true;syncError='';showPublicStatus();
+  try{
+    // Old URLs must be retired before any subsequent event is published.
+    while(publication.stops.length){
+      const old=publication.stops[0];await writeEvent(old,false,null);
+      publication.stops=publication.stops.filter(x=>x.id!==old.id);
+      if(!savePublication())throw new Error('公開状態を端末に保存できません');
+    }
+    const e=publication.current;
+    if(e&&(e.uncertain||e.ack!==e.desired||(e.desired&&e.hash!==currentHash()))){
+      const desired=e.desired,snapshot=desired?publicSnapshot():null,hash=desired?JSON.stringify(snapshot):'';
+      // Record the possibility of a remote change before starting the request.
+      e.uncertain=true;if(!savePublication())throw new Error('公開状態を端末に保存できません');
+      await writeEvent(e,desired,snapshot);
+      if(publication.current?.id===e.id){
+        e.ack=desired;e.hash=hash;e.uncertain=false;
+        if(!savePublication())throw new Error('公開状態を端末に保存できません');
+      }
+    }
+  }catch(err){
+    if(err.status===401||(!auth&&err.status===400)){saveAuth(null);syncError='再ログインが必要です'}
+    else if(err.status===403)syncError='アクセス権限を確認してください';
+    else if(err.status)syncError='同期エラー（HTTP '+err.status+'）';
+    else syncError='通信または保存に失敗・再同期待ち';
+  }finally{
+    syncRunning=false;showPublicStatus();
+    if(needsSync()&&auth)scheduleSync(syncError?10000:0);
+  }
+}
+function retirePublication(){
+  let e=publication.current;if(!e)return true;
+  // Even an interrupted publish request may have reached the server.
+  if(e.ack||e.uncertain)publication.stops.push({id:e.id,token:e.token,owner:e.owner});
+  publication.current=null;
+  if(!savePublication()){publication.current=e;publication.stops=publication.stops.filter(x=>x.id!==e.id);alert('公開状態を端末に保存できません。公開を停止してからお試しください。');return false}
+  syncError='';showPublicStatus();scheduleSync();return true;
+}
+function enablePublication(){
+  if(!auth){openLogin('enable');return}
+  const existing=publication.current;
+  if(existing&&existing.owner!==auth.user.id){openLogin('enable');return}
+  if(publication.stops.some(x=>x.owner!==auth.user.id)){openLogin('enable');return}
+  if(existing)existing.desired=true;else publication.current=newPublication();
+  if(!savePublication()){if(existing)existing.desired=false;else publication.current=null;alert('公開設定を端末に保存できないため、公開しません。');return}
+  syncError='';showPublicStatus();scheduleSync();
+}
+function openLogin(mode){
+  loginMode=mode;$('loginEmail').value=auth?.user?.email||'';$('loginPassword').value='';$('loginError').textContent='';
+  if(!$('loginDialog').open)$('loginDialog').showModal();
+}
+$('publicToggle').onclick=()=>{
+  const e=publication.current;
+  if(e?.desired){
+    e.desired=false;
+    if(!savePublication()){e.desired=true;alert('公開停止を端末に保存できませんでした。再度お試しください。');return}
+    syncError='';showPublicStatus();scheduleSync();return;
+  }
+  if(!confirm('メンバー名と成績を、閲覧用URLを知っている人に公開します。精算・チップ情報は送信されません。公開しますか？'))return;
+  enablePublication();
+};
+$('publicRetry').onclick=()=>{if(!auth)openLogin('sync');else{syncError='';scheduleSync();showPublicStatus()}};
+$('loginCancel').onclick=()=>{if(!loginRunning){$('loginPassword').value='';$('loginDialog').close()}};
+$('loginDialog').addEventListener('cancel',e=>{if(loginRunning)e.preventDefault();else $('loginPassword').value=''});
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();if(loginRunning)return;
+  loginRunning=true;$('loginSubmit').disabled=true;$('loginCancel').disabled=true;$('loginError').textContent='ログイン中…';
+  try{
+    const result=await api('/auth/v1/token?grant_type=password',{body:{email:$('loginEmail').value.trim(),password:$('loginPassword').value}});
+    const session=parseSession(result);
+    if([publication.current,...publication.stops].filter(Boolean).some(x=>x.owner!==session.user.id))throw new Error('以前と同じ公開用ユーザーでログインしてください。');
+    saveAuth(session);$('loginDialog').close();
+    syncError='';if(loginMode==='enable')enablePublication();
+  }catch(err){
+    $('loginError').textContent=err.status===400||err.status===401?'メールアドレスまたはパスワードを確認してください。':err.status?'ログインエラー（HTTP '+err.status+'）':err.message?.startsWith('以前')?err.message:'接続できません。通信状況を確認してください。';
+  }finally{loginRunning=false;$('loginPassword').value='';$('loginSubmit').disabled=false;$('loginCancel').disabled=false;showPublicStatus();if(auth&&needsSync())scheduleSync()}
+};
+$('publicCopy').onclick=async()=>{
+  const e=publication.current;if(!e?.desired||!e.ack)return;
+  const url=publicUrl(e);
+  try{await navigator.clipboard.writeText(url);$('publicCopy').textContent='コピー済み';setTimeout(()=>$('publicCopy').textContent='URLをコピー',1800)}
+  catch{$('shareLink').value=url;$('shareDialog').showModal();$('shareLink').select()}
+};
+$('shareClose').onclick=()=>$('shareDialog').close();$('shareSelect').onclick=()=>{$('shareLink').focus();$('shareLink').select()};
+shareChanged=()=>{showPublicStatus();if(needsSync())scheduleSync(150)};
+window.addEventListener('online',()=>{syncError='';showPublicStatus();scheduleSync()});
+window.addEventListener('offline',showPublicStatus);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){showPublicStatus();if(needsSync())scheduleSync()}});
+showPublicStatus();if(needsSync())scheduleSync();
+
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>

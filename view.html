@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>麻雀成績</title>
+<style>
+*{box-sizing:border-box}body{font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#f4f5f7;color:#18252b;margin:0}main{max-width:1000px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 16px}h1{font-size:24px;margin:0 0 4px;overflow-wrap:anywhere}h2{font-size:18px;margin:0 0 12px}header>div{min-width:0}
+section{background:#fff;border:1px solid #dce1e4;border-radius:12px;padding:16px;margin-bottom:14px}.muted{color:#66747a;font-size:13px}.ruleBadge{display:block;flex-shrink:0;border:1px solid #dce1e4;color:#66747a;font-size:13px;padding:8px 10px;border-radius:7px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center;background:#edf0f2;padding:8px 6px}#names{border-radius:10px 10px 0 0;padding-top:22px;padding-bottom:0;align-items:center}#summary{border-radius:0 0 10px 10px;padding-top:12px;padding-bottom:22px}
+.memberName{font-size:clamp(16px,2.7vw,22px);font-weight:750;overflow-wrap:anywhere}.score{font-size:clamp(22px,5.5vw,44px);font-size:min(44px,calc(170cqi / var(--scoreChars,3)));line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}#summary>div{min-width:0;container-type:inline-size}.neg{color:#c62828!important}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:center;font-variant-numeric:tabular-nums;min-width:540px}th,td{padding:8px 3px;border-bottom:1px solid #e4e8ea}th{font-size:16px;overflow-wrap:anywhere}td{font-size:21px;font-weight:650;padding:10px 2px;white-space:nowrap}.roundCol{width:52px}.memberShade{background:#f0f2f3}.memberStart{border-left:1px solid #dce1e4}.roundTime{display:block;font-size:10px;color:#66747a;font-weight:normal;line-height:1.3;margin-top:2px;white-space:nowrap}.roundNumber{display:block;font-weight:600}
+.status{display:flex;align-items:center;gap:8px;min-height:28px;margin:-4px 0 12px;color:#66747a;font-size:13px}.status .dot{width:8px;height:8px;border-radius:50%;background:#a2aab0;flex-shrink:0}.status.live .dot{background:#145d50}.status.live{color:#145d50}
+#notice{padding:24px 16px;text-align:center}.empty{padding:22px 5px;text-align:center;white-space:normal;font-size:14px;color:#66747a;font-weight:400}
+[hidden]{display:none!important}@media(max-width:500px){main{padding:8px}section{padding:10px}table{min-width:510px}}
+</style>
+</head>
+<body><main>
+<header><div><h1 id="eventHeading">麻雀成績</h1><div id="eventDateDisplay" class="muted"></div></div><span id="ruleLabel" class="ruleBadge" hidden></span></header>
+<div id="status" class="status" role="status"><span class="dot"></span><span id="statusText">接続中…</span></div>
+<section id="notice">成績を読み込んでいます。</section>
+<div id="scores" hidden>
+  <section><h2>累計</h2><div id="names" class="grid"></div><div id="summary" class="grid"></div></section>
+  <section><h2>半荘別成績</h2><div class="scroll" id="history"></div></section>
+</div>
+</main>
+<script>
+const PROJECT_URL='https://lwdswrjvwfzybroynaam.supabase.co';
+const PUBLIC_KEY='sb_publishable_EVn4PdSh5abyhxVgPXmSeQ_8n_UCBPS';
+const $=id=>document.getElementById(id), token=new URLSearchParams(location.search).get('id');
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n>0?'＋'+n:n<0?'▲'+Math.abs(n):'0';
+const cell=n=>'<span class="'+(n<0?'neg':'')+'">'+fmt(n)+'</span>';
+const memberClass=(i,start=false)=>(i%2===0?'memberShade ':'')+(start?'memberStart':'');
+const validToken=typeof token==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token);
+function setStatus(text,live=false){$('statusText').textContent=text;$('status').classList.toggle('live',live)}
+function hideScores(message,status){
+  // Remove the last scoreboard on a stop or failed request.
+  $('scores').hidden=true;$('names').replaceChildren();$('summary').replaceChildren();$('history').replaceChildren();
+  $('eventHeading').textContent='麻雀成績';$('eventDateDisplay').textContent='';$('ruleLabel').hidden=true;$('notice').textContent=message;$('notice').hidden=false;document.title='麻雀成績';setStatus(status);
+}
+const int4=v=>Array.isArray(v)&&v.length===4&&v.every(Number.isSafeInteger);
+function render(data){
+  const s=data?.scores;
+  if(!s||!Array.isArray(s.names)||s.names.length!==4||!s.names.every(n=>typeof n==='string')||!Number.isSafeInteger(s.inner)||!Number.isSafeInteger(s.outer)||!Array.isArray(s.games)||!s.games.every(g=>g&&int4(g.base)&&int4(g.uma))||typeof data.event_title!=='string'||typeof data.event_date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data.event_date))throw Error('Invalid score data');
+  const p=[0,0,0,0];for(const g of s.games)for(let i=0;i<4;i++)p[i]+=g.base[i]+g.uma[i];
+  $('eventHeading').textContent=data.event_title;document.title=data.event_title+'｜成績';const [y,m,d]=data.event_date.split('-');$('eventDateDisplay').textContent=Number(y)+'年'+Number(m)+'月'+Number(d)+'日';
+  $('ruleLabel').textContent='ウマ '+s.inner+'-'+s.outer;$('ruleLabel').hidden=false;
+  $('names').innerHTML=s.names.map(n=>'<div class="memberName">'+esc(n)+'</div>').join('');
+  $('summary').innerHTML=p.map(n=>'<div><div class="score" style="--scoreChars:'+Math.max(3,fmt(n).length)+'">'+cell(n)+'</div></div>').join('');
+  $('history').innerHTML='<table><colgroup><col class="roundCol">'+s.names.map(()=>'<col><col>').join('')+'</colgroup><thead><tr><th rowspan="2">半荘</th>'+s.names.map((n,i)=>'<th colspan="2" class="'+memberClass(i,true)+'">'+esc(n)+'</th>').join('')+'</tr><tr>'+s.names.map((_,i)=>'<th class="'+memberClass(i,true)+'">素点</th><th class="'+memberClass(i)+'">ウマ</th>').join('')+'</tr></thead><tbody>'+(s.games.length?s.games.map((g,j)=>'<tr><td><span class="roundNumber">'+(j+1)+'</span>'+(/^\d{2}:\d{2}$/.test(g.time||'')?'<span class="roundTime">'+esc(g.time)+'</span>':'')+'</td>'+g.base.map((n,i)=>'<td class="'+memberClass(i,true)+'">'+cell(n)+'</td><td class="'+memberClass(i)+'">'+cell(g.uma[i])+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="9" class="empty">まだ成績が登録されていません。</td></tr>')+'</tbody></table>';
+  $('notice').hidden=true;$('scores').hidden=false;setStatus('閲覧専用・自動更新中',true);
+}
+let loading=false;
+async function refresh(){
+  if(!validToken||loading)return;loading=true;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  try{
+    const r=await fetch(PROJECT_URL+'/rest/v1/rpc/get_mahjong_event',{method:'POST',headers:{apikey:PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:token}),cache:'no-store',signal:controller.signal});
+    if(!r.ok)throw Error('HTTP '+r.status);
+    const data=await r.json();
+    if(!data)hideScores('この成績は現在公開されていません。','非公開');else render(data);
+  }catch{hideScores('接続できません。通信状況を確認してください。','再接続待ち')}
+  finally{clearTimeout(timer);loading=false}
+}
+if(validToken){
+  refresh();setInterval(()=>{if(!document.hidden)refresh()},5000);
+  window.addEventListener('online',refresh);
+  window.addEventListener('offline',()=>hideScores('接続できません。通信状況を確認してください。','オフライン'));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+}else hideScores('閲覧用URLが正しくありません。','URLを確認してください');
+</script></body></html>
