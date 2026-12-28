@@ -16,6 +16,14 @@ section{background:#fff;border:1px solid #dce1e4;border-radius:12px;padding:16px
 .status{display:flex;align-items:center;gap:8px;min-height:28px;margin:-4px 0 12px;color:#66747a;font-size:13px}.status .dot{width:8px;height:8px;border-radius:50%;background:#a2aab0;flex-shrink:0}.status.live .dot{background:#145d50}.status.live{color:#145d50}
 #notice{padding:24px 16px;text-align:center}.empty{padding:22px 5px;text-align:center;white-space:normal;font-size:14px;color:#66747a;font-weight:400}
 [hidden]{display:none!important}@media(max-width:500px){main{padding:8px}section{padding:10px}table{min-width:510px}}
+
+/* Rank counts: aligned with the four score columns. */
+#names,#summary,#ranks{grid-template-columns:repeat(4,minmax(0,1fr));padding-left:clamp(32px,6vw,52px);padding-right:6px;gap:4px}
+#summary{border-radius:0;padding-bottom:12px}
+#ranks{position:relative;background:#edf0f2;border-radius:0 0 10px 10px;text-align:center;padding-top:10px;padding-bottom:14px;border-top:1px solid #dce1e4}
+#ranks::before{content:'着順';position:absolute;left:6px;top:10px;font-size:12px;color:#66747a;line-height:1.5}
+.rankCounts{font-size:clamp(12px,2.4vw,18px);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.5;min-width:0;letter-spacing:-.025em}
+.rank1{color:#98701a}.rank2{color:#18252b}.rank3{color:#66747a}.rank4{color:#c62828}.rankDash{color:#879197;font-weight:400}
 </style>
 </head>
 <body><main>
@@ -23,7 +31,7 @@ section{background:#fff;border:1px solid #dce1e4;border-radius:12px;padding:16px
 <div id="status" class="status" role="status"><span class="dot"></span><span id="statusText">接続中…</span></div>
 <section id="notice">成績を読み込んでいます。</section>
 <div id="scores" hidden>
-  <section><h2>累計</h2><div id="names" class="grid"></div><div id="summary" class="grid"></div></section>
+  <section><h2>累計</h2><div id="names" class="grid"></div><div id="summary" class="grid"></div><div id="ranks" class="grid" aria-label="着順別回数"></div></section>
   <section><h2>半荘別成績</h2><div class="scroll" id="history"></div></section>
 </div>
 </main>
@@ -39,10 +47,18 @@ const validToken=typeof token==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-
 function setStatus(text,live=false){$('statusText').textContent=text;$('status').classList.toggle('live',live)}
 function hideScores(message,status){
   // Remove the last scoreboard on a stop or failed request.
-  $('scores').hidden=true;$('names').replaceChildren();$('summary').replaceChildren();$('history').replaceChildren();
+  $('scores').hidden=true;$('names').replaceChildren();$('summary').replaceChildren();$('ranks').replaceChildren();$('history').replaceChildren();
   $('eventHeading').textContent='麻雀成績';$('eventDateDisplay').textContent='';$('ruleLabel').hidden=true;$('notice').textContent=message;$('notice').hidden=false;document.title='麻雀成績';setStatus(status);
 }
 const int4=v=>Array.isArray(v)&&v.length===4&&v.every(Number.isSafeInteger);
+function rankMarkup(counts){return counts.map(a=>'<div class="rankCounts" aria-label="'+a.map((n,i)=>(i+1)+'着 '+n+'回').join('、')+'">'+a.map((n,i)=>'<span class="rank'+(i+1)+'">'+n+'</span>').join('<span class="rankDash">-</span>')+'</div>').join('')}
+function rankOrder(g,s){
+  if(Array.isArray(g.order)&&g.order.length===4&&new Set(g.order).size===4&&g.order.every(i=>Number.isInteger(i)&&i>=0&&i<4))return g.order;
+  const bonuses=[s.outer+20,s.inner,-s.inner,-s.outer];
+  if(new Set(bonuses).size!==4)return null;
+  const order=bonuses.map(n=>g.uma.indexOf(n));
+  return order.every(i=>i>=0)&&new Set(order).size===4?order:null;
+}
 function render(data){
   const s=data?.scores;
   if(!s||!Array.isArray(s.names)||s.names.length!==4||!s.names.every(n=>typeof n==='string')||!Number.isSafeInteger(s.inner)||!Number.isSafeInteger(s.outer)||!Array.isArray(s.games)||!s.games.every(g=>g&&int4(g.base)&&int4(g.uma))||typeof data.event_title!=='string'||typeof data.event_date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data.event_date))throw Error('Invalid score data');
@@ -51,6 +67,9 @@ function render(data){
   $('ruleLabel').textContent='ウマ '+s.inner+'-'+s.outer;$('ruleLabel').hidden=false;
   $('names').innerHTML=s.names.map(n=>'<div class="memberName">'+esc(n)+'</div>').join('');
   $('summary').innerHTML=p.map(n=>'<div><div class="score" style="--scoreChars:'+Math.max(3,fmt(n).length)+'">'+cell(n)+'</div></div>').join('');
+  const ranks=Array.from({length:4},()=>[0,0,0,0]);let complete=true;
+  for(const g of s.games){const order=rankOrder(g,s);if(!order){complete=false;break}order.forEach((i,j)=>ranks[i][j]++);}
+  $('ranks').innerHTML=complete?rankMarkup(ranks):'<div style="grid-column:1/-1;font-size:12px;color:#66747a">管理画面の更新後に着順を表示します</div>';
   $('history').innerHTML='<table><colgroup><col class="roundCol">'+s.names.map(()=>'<col><col>').join('')+'</colgroup><thead><tr><th rowspan="2">半荘</th>'+s.names.map((n,i)=>'<th colspan="2" class="'+memberClass(i,true)+'">'+esc(n)+'</th>').join('')+'</tr><tr>'+s.names.map((_,i)=>'<th class="'+memberClass(i,true)+'">素点</th><th class="'+memberClass(i)+'">ウマ</th>').join('')+'</tr></thead><tbody>'+(s.games.length?s.games.map((g,j)=>'<tr><td><span class="roundNumber">'+(j+1)+'</span>'+(/^\d{2}:\d{2}$/.test(g.time||'')?'<span class="roundTime">'+esc(g.time)+'</span>':'')+'</td>'+g.base.map((n,i)=>'<td class="'+memberClass(i,true)+'">'+cell(n)+'</td><td class="'+memberClass(i)+'">'+cell(g.uma[i])+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="9" class="empty">まだ成績が登録されていません。</td></tr>')+'</tbody></table>';
   $('notice').hidden=true;$('scores').hidden=false;setStatus('閲覧専用・自動更新中',true);
 }
