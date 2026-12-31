@@ -26,6 +26,40 @@
 #ranks::before{content:'着順';position:absolute;left:6px;top:10px;font-size:12px;color:#66747a;line-height:1.5}
 .rankCounts{font-size:clamp(12px,2.4vw,18px);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.5;min-width:0;letter-spacing:-.025em}
 .rank1{color:#98701a}.rank2{color:#18252b}.rank3{color:#66747a}.rank4{color:#c62828}.rankDash{color:#879197;font-weight:400}
+
+/* v12: compact portrait layout; desktop and tablet styles remain intact. */
+@media (max-width: 650px) {
+  main {padding:8px}
+  section {padding:10px;min-width:0}
+  h1 {font-size:clamp(17px,5vw,24px)}
+  h2 {font-size:17px}
+  .ruleBadge {font-size:11px;padding:6px}
+  #names,#summary,#ranks {padding-left:29px;padding-right:4px;gap:3px}
+  #names {padding-top:14px}
+  #names .memberName {font-size:clamp(12px,3.7vw,18px)}
+  #summary {padding-top:8px;padding-bottom:10px}
+  #summary .score {font-size:clamp(12px,5vw,30px);font-size:min(30px,calc(95cqi / var(--scoreChars,3)) * 1.35)}
+  #ranks {padding-top:8px;padding-bottom:10px}
+  #ranks::before {left:4px;top:8px;font-size:10px}
+  .rankCounts {font-size:clamp(9px,2.7vw,14px);letter-spacing:-.04em}
+  #history table {min-width:0;width:100%;table-layout:fixed}
+  #history th {font-size:clamp(9px,2.8vw,14px);padding:6px 0;overflow-wrap:anywhere}
+  #history td {font-size:clamp(10px,3.2vw,17px);padding:9px 0;letter-spacing:-.045em;white-space:nowrap}
+  #history .roundCol {width:clamp(27px,8vw,44px)}
+  #history .roundTime {font-size:8px;letter-spacing:-.03em}
+  #history .empty {white-space:normal;font-size:12px}
+}
+
+@media (max-width:650px) {
+  #history .actionCol {width:32px}
+  #history button {font-size:10px;padding:7px 2px;width:100%}
+  #history td {font-size:clamp(9px,2.8vw,15px)}
+  .summaryHeader {gap:5px}
+  #entryOpen {font-size:13px;padding:8px}
+  .eventHeader {gap:6px}
+  #settle th:first-child {width:54px}
+  #settle th,#settle td {font-size:clamp(10px,3vw,14px);padding:7px 1px;overflow-wrap:anywhere}
+}
 </style></head><body><main><header class="eventHeader"><div><div class="eventTitleRow"><h1 id="eventHeading"></h1><button id="eventEdit" class="eventEdit" aria-label="イベント情報を編集">✎</button></div><div id="eventDateDisplay" class="muted"></div></div><button id="ruleOpen" class="ruleBadge" aria-label="ウマ設定"><span id="ruleLabel"></span><svg id="ruleIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m9 3-1 3-3 1-2 4 2 2v4l4 2 3-1 3 1 4-2v-4l2-2-2-4-3-1-1-3Z"/></svg></button></header><div class="publication" aria-label="成績の公開設定">
   <strong>成績公開</strong>
   <button type="button" id="publicToggle" class="switch" role="switch" aria-checked="false"><span class="switchDot"></span><span id="publicToggleLabel">OFF</span></button>
@@ -33,7 +67,7 @@
   <button type="button" id="publicRetry" class="secondary" hidden>再試行</button>
   <button type="button" id="publicCopy" class="secondary" hidden>URLをコピー</button>
 </div>
-<section id="scoreboard"><div class="summaryHeader"><h2>累計</h2><button class="ruleBadge" id="rename">メンバー名変更<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m9 3-1 3-3 1-2 4 2 2v4l4 2 3-1 3 1 4-2v-4l2-2-2-4-3-1-1-3Z"/></svg></button><button id="entryOpen">成績入力</button></div><div id="names" class="grid"></div><div id="summary" class="grid"></div><div id="ranks" class="grid" aria-label="着順別回数"></div></section><section><h2>半荘別成績</h2><div class="scroll" id="history"></div><p class="muted">各メンバー：素点 / ウマ・オカ。行の編集ボタンで修正できます。</p></section><section><h2>精算／チップ</h2><div class="grid" id="chips"></div><div class="bar"><label>場代総額</label><input id="fee" type="number" min="0" step="1" inputmode="numeric"><label>立替者</label><select id="payer"></select></div><div id="settle" class="scroll"></div><p id="check" class="muted"></p></section><div class="bar"><button class="secondary" id="backup">バックアップ出力</button><button class="secondary" id="restore">復元</button><input id="file" type="file" accept="application/json" hidden style="display:none"><button class="secondary" id="reset">新しいセット（全消去）</button></div><p class="muted" id="storage"></p><p class="version">v11（4人版）</p></main><dialog id="entryDialog" aria-labelledby="entryTitle"><div class="entryHeader"><h2 id="entryTitle">半荘入力</h2><div class="entryActions"><button class="secondary" id="cancel">取消</button><button id="save">登録</button></div></div><div id="entry" class="grid"></div><div class="entryEditActions"></div></dialog><dialog id="eventDialog"><form id="eventForm"><h2>イベント情報</h2><label class="eventField">タイトル<input id="eventTitleInput" type="text" maxlength="100" required></label><label class="eventField">開催日<input id="eventDateInput" type="date" required></label><div class="dialogActions"><button type="button" class="secondary" id="eventCancel">取消</button><button type="submit">保存</button></div></form></dialog><dialog id="ruleDialog"><form id="ruleForm"><h2>ウマ設定</h2><div class="ruleFields"><label>内側<input id="inner" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></label><label>外側<input id="outer" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></label></div><p class="muted">オカ：＋20（固定）</p><p id="ruleMsg" class="muted" role="status"></p><div class="dialogActions"><button type="button" class="secondary" id="ruleCancel">取消</button><button type="submit" id="ruleSave">確定</button></div></form></dialog><dialog id="keyDialog"><h2 id="keyTitle"></h2><div id="keyValue"></div><div class="keys" id="keys"></div><div class="dialogActions"><button class="secondary" id="keyClear">クリア</button><button class="secondary" id="keyCancel">取消</button><button id="keyOK">確定</button></div><p class="muted">空欄のまま確定すると未入力に戻ります。</p></dialog><dialog id="tieDialog"><h2>同点者の順位決定</h2><p id="tiePrompt"></p><div id="tieChoices"></div><p id="tieProgress" class="muted"></p><div class="dialogActions"><button class="secondary" id="tieCancel">取消</button><button class="secondary" id="tieRestart">やり直す</button></div></dialog><dialog id="loginDialog" aria-labelledby="loginTitle">
+<section id="scoreboard"><div class="summaryHeader"><h2>累計</h2><button class="ruleBadge" id="rename">メンバー名変更<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m9 3-1 3-3 1-2 4 2 2v4l4 2 3-1 3 1 4-2v-4l2-2-2-4-3-1-1-3Z"/></svg></button><button id="entryOpen">成績入力</button></div><div id="names" class="grid"></div><div id="summary" class="grid"></div><div id="ranks" class="grid" aria-label="着順別回数"></div></section><section><h2>半荘別成績</h2><div class="scroll" id="history"></div><p class="muted">各メンバー：素点 / ウマ・オカ。行の編集ボタンで修正できます。</p></section><section><h2>精算／チップ</h2><div class="grid" id="chips"></div><div class="bar"><label>場代総額</label><input id="fee" type="number" min="0" step="1" inputmode="numeric"><label>立替者</label><select id="payer"></select></div><div id="settle" class="scroll"></div><p id="check" class="muted"></p></section><div class="bar"><button class="secondary" id="backup">バックアップ出力</button><button class="secondary" id="restore">復元</button><input id="file" type="file" accept="application/json" hidden style="display:none"><button class="secondary" id="reset">新しいセット（全消去）</button></div><p class="muted" id="storage"></p><p class="version">v12（4人版）</p></main><dialog id="entryDialog" aria-labelledby="entryTitle"><div class="entryHeader"><h2 id="entryTitle">半荘入力</h2><div class="entryActions"><button class="secondary" id="cancel">取消</button><button id="save">登録</button></div></div><div id="entry" class="grid"></div><div class="entryEditActions"></div></dialog><dialog id="eventDialog"><form id="eventForm"><h2>イベント情報</h2><label class="eventField">タイトル<input id="eventTitleInput" type="text" maxlength="100" required></label><label class="eventField">開催日<input id="eventDateInput" type="date" required></label><div class="dialogActions"><button type="button" class="secondary" id="eventCancel">取消</button><button type="submit">保存</button></div></form></dialog><dialog id="ruleDialog"><form id="ruleForm"><h2>ウマ設定</h2><div class="ruleFields"><label>内側<input id="inner" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></label><label>外側<input id="outer" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></label></div><p class="muted">オカ：＋20（固定）</p><p id="ruleMsg" class="muted" role="status"></p><div class="dialogActions"><button type="button" class="secondary" id="ruleCancel">取消</button><button type="submit" id="ruleSave">確定</button></div></form></dialog><dialog id="keyDialog"><h2 id="keyTitle"></h2><div id="keyValue"></div><div class="keys" id="keys"></div><div class="dialogActions"><button class="secondary" id="keyClear">クリア</button><button class="secondary" id="keyCancel">取消</button><button id="keyOK">確定</button></div><p class="muted">空欄のまま確定すると未入力に戻ります。</p></dialog><dialog id="tieDialog"><h2>同点者の順位決定</h2><p id="tiePrompt"></p><div id="tieChoices"></div><p id="tieProgress" class="muted"></p><div class="dialogActions"><button class="secondary" id="tieCancel">取消</button><button class="secondary" id="tieRestart">やり直す</button></div></dialog><dialog id="loginDialog" aria-labelledby="loginTitle">
   <form id="loginForm">
     <h2 id="loginTitle">成績公開ログイン</h2>
     <p class="muted">Supabaseの Authentication → Users で作成したユーザーでログインしてください。</p>
